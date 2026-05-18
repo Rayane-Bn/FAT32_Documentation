@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAT32 — Guide Complet</title>
+<style>
+:root{--bg:#0d0d14;--bg2:#13131e;--bg3:#1a1a28;--bg4:#222232;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--text:#e4e2f2;--text2:#9290aa;--text3:#5e5c78;--purple:#a78bfa;--teal:#2dd4bf;--amber:#fbbf24;--coral:#f87171;--green:#4ade80;--blue:#60a5fa;--pink:#f472b6;--accent:#7c6af7;--r:10px;--rs:6px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.75;font-size:15px}
+.hdr{padding:64px 32px 48px;text-align:center;border-bottom:1px solid var(--border2);position:relative;overflow:hidden}
+.hdr::before{content:'';position:absolute;top:-60px;left:50%;transform:translateX(-50%);width:700px;height:350px;background:radial-gradient(ellipse,rgba(124,106,247,.13) 0%,transparent 70%);pointer-events:none}
+.chip{display:inline-block;background:rgba(124,106,247,.12);border:1px solid rgba(124,106,247,.3);color:var(--purple);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:600;padding:4px 14px;border-radius:20px;margin-bottom:18px}
+.hdr h1{font-size:2.8rem;font-weight:800;letter-spacing:-1.5px;background:linear-gradient(135deg,#c4b5fd,#7c6af7 40%,#2dd4bf);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:14px}
+.hdr p{color:var(--text2);font-size:1.05rem;max-width:580px;margin:0 auto}
+.nav-bar{background:var(--bg2);border-bottom:1px solid var(--border);padding:14px 32px;position:sticky;top:0;z-index:100}
+.nav-inner{max-width:860px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px}
+.nav-inner a{color:var(--text3);text-decoration:none;font-size:12px;font-weight:500;padding:4px 11px;border-radius:20px;border:1px solid var(--border);transition:all .15s}
+.nav-inner a:hover{color:var(--accent);border-color:rgba(124,106,247,.35);background:rgba(124,106,247,.07)}
+main{max-width:860px;margin:0 auto;padding:52px 24px 100px}
+section{margin-bottom:72px}
+.sec-tag{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+h2{font-size:1.75rem;font-weight:700;letter-spacing:-.5px;margin-bottom:10px;color:var(--text)}
+h2 .n{color:var(--accent);font-weight:300;font-size:1.5rem;margin-right:6px}
+h3{font-size:1.05rem;font-weight:600;color:var(--text);margin:30px 0 10px}
+p{color:var(--text2);margin-bottom:12px}
+strong{color:var(--text)}
+.lead{font-size:1.05rem;color:var(--text);line-height:1.8;margin-bottom:22px}
+hr{border:none;border-top:1px solid var(--border);margin:36px 0}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:20px 22px;margin:18px 0}
+.card.l-purple{border-left:3px solid var(--purple)}.card.l-teal{border-left:3px solid var(--teal)}.card.l-amber{border-left:3px solid var(--amber)}.card.l-coral{border-left:3px solid var(--coral)}.card.l-green{border-left:3px solid var(--green)}.card.l-blue{border-left:3px solid var(--blue)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:18px 0}
+.tip{display:flex;gap:10px;align-items:flex-start;padding:14px 18px;border-radius:var(--rs);margin:18px 0;font-size:14px}
+.tip p{margin:0;font-size:14px}
+.tip .ico{flex-shrink:0;font-size:1.1rem;margin-top:1px}
+.tip.purple{background:rgba(167,139,250,.07);border:1px solid rgba(167,139,250,.2)}
+.tip.teal{background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.2)}
+.tip.amber{background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.2)}
+.tip.coral{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.2)}
+.tip.green{background:rgba(74,222,128,.07);border:1px solid rgba(74,222,128,.2)}
+pre{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:20px 22px;font-family:'Consolas','Courier New',monospace;font-size:12.5px;line-height:1.65;overflow-x:auto;margin:18px 0;color:var(--text)}
+.p{color:var(--purple)}.t{color:var(--teal)}.a{color:var(--amber)}.c{color:var(--coral)}.g{color:var(--green)}.b{color:var(--blue)}.k{color:var(--pink)}.d{color:var(--text3)}.w{color:var(--text)}.bold{font-weight:700}
+.tw{overflow-x:auto;margin:18px 0;border-radius:var(--r);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+thead tr{background:var(--bg4)}
+th{text-align:left;padding:10px 14px;color:var(--text2);font-weight:600;font-size:11.5px;letter-spacing:.5px;text-transform:uppercase;border-bottom:1px solid var(--border2)}
+td{padding:9px 14px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+td.pos{font-family:'Consolas',monospace;color:var(--amber);font-size:12.5px}
+td.val{color:var(--teal);font-weight:500}
+.note{color:var(--text3);font-size:12px;display:block;margin-top:3px}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600}
+.b32{background:rgba(167,139,250,.12);color:var(--purple);border:1px solid rgba(167,139,250,.25)}
+.b16{background:rgba(248,113,113,.1);color:var(--coral);border:1px solid rgba(248,113,113,.2)}
+.ball{background:rgba(251,191,36,.1);color:var(--amber);border:1px solid rgba(251,191,36,.2)}
+.partition{display:flex;flex-direction:column;gap:2px;margin:20px 0}
+.prow{display:flex;align-items:stretch;border-radius:var(--rs);overflow:hidden;border:1px solid var(--border)}
+.prow-idx{width:130px;flex-shrink:0;padding:10px 12px;background:var(--bg4);color:var(--text3);font-size:11.5px;font-family:monospace;border-right:1px solid var(--border);display:flex;align-items:center}
+.prow-content{flex:1;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.prow-name{font-weight:600;min-width:200px}
+.prow-desc{color:var(--text3);font-size:12.5px}
+.prow.zone-res .prow-content{background:rgba(124,106,247,.05)}
+.prow.zone-fat .prow-content{background:rgba(45,212,191,.04)}
+.prow.zone-data .prow-content{background:rgba(74,222,128,.03)}
+.prow.zone-boot .prow-content{background:rgba(251,191,36,.04)}
+.chain{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:18px 0;font-family:monospace;font-size:13px}
+.cluster-box{display:flex;flex-direction:column;align-items:center;gap:4px}
+.cnum{background:var(--bg4);border:1px solid var(--border2);border-radius:var(--rs);padding:8px 14px;color:var(--text);font-weight:600;font-size:13px;min-width:52px;text-align:center}
+.cval{font-size:11px;color:var(--text3)}
+.cnum.active{background:rgba(45,212,191,.1);border-color:rgba(45,212,191,.35);color:var(--teal)}
+.cnum.endmark{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.3);color:var(--amber)}
+.arrow-ch{color:var(--text3);font-size:16px;margin-bottom:14px}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:18px 0;border-radius:var(--r);overflow:hidden;border:1px solid var(--border)}
+.cmp-hdr{padding:12px 18px;font-size:13px;font-weight:700;text-align:center;border-bottom:1px solid var(--border)}
+.cmp-hdr.fat16{background:rgba(248,113,113,.1);color:var(--coral);border-right:1px solid var(--border)}
+.cmp-hdr.fat32{background:rgba(167,139,250,.1);color:var(--purple)}
+.cmp-cell{padding:10px 18px;font-size:13.5px;color:var(--text2);border-bottom:1px solid var(--border)}
+.cmp-cell.fat16side{border-right:1px solid var(--border);background:rgba(248,113,113,.02)}
+.cmp-cell.fat32side{background:rgba(167,139,250,.02)}
+.cmp-cell.good{color:var(--green)}
+.cmp-cell.bad{color:var(--coral)}
+.formula-box{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:20px 22px;margin:18px 0;font-family:monospace;font-size:13px}
+.f-line{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
+.f-sep{width:100%;height:1px;background:var(--border);margin:10px 0}
+.steps{display:flex;flex-direction:column;gap:12px;margin:18px 0}
+.step{display:flex;gap:14px;align-items:flex-start}
+.step-num{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.step-body h4{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px}
+.step-body p{font-size:13.5px;color:var(--text2);margin:0}
+footer{text-align:center;padding:40px 24px;color:var(--text3);font-size:12.5px;border-top:1px solid var(--border)}
+code{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:1px 6px;font-family:'Consolas',monospace;font-size:12.5px;color:var(--teal)}
+ul{padding-left:20px;color:var(--text2)}
+li{margin-bottom:4px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="chip">Systèmes de Fichiers · ESI 1CS 2024-2025</div>
+  <h1>FAT32 — Guide Complet</h1>
+  <p>Tout ce qu'il faut savoir : structure, secteur boot, BPB, section FAT32, table FAT, répertoires, clusters — avec exemples concrets à chaque étape.</p>
+</div>
+
+<nav class="nav-bar">
+  <div class="nav-inner">
+    <a href="#s0">Vue d'ensemble</a>
+    <a href="#s1">Secteur / Cluster</a>
+    <a href="#s2">Répertoire</a>
+    <a href="#s3">Structure partition</a>
+    <a href="#s4">Secteur Boot</a>
+    <a href="#s5">BPB</a>
+    <a href="#s6">Section FAT32</a>
+    <a href="#s7">Table FAT</a>
+    <a href="#s8">Entrées répertoire</a>
+    <a href="#s9">Adresses LBA</a>
+    <a href="#s10">Exemple complet</a>
+  </div>
+</nav>
+
+<main>
+
+<!-- SECTION 0 -->
+<section id="s0">
+<div class="sec-tag">Introduction</div>
+<h2><span class="n">0.</span>Vue d'ensemble</h2>
+<p class="lead">FAT32 (File Allocation Table 32-bit) est un système de gestion de fichiers (SGF). Il définit comment les données sont <strong>organisées, stockées et retrouvées</strong> sur une partition disque.</p>
+
+<div class="tip purple">
+  <span class="ico">💡</span>
+  <p><strong>Analogie :</strong> Un disque FAT32 c'est comme une bibliothèque. Le catalogue (répertoire) indique où se trouve chaque livre (fichier). Les étagères (clusters) contiennent les vrais livres. La table FAT est le plan des étagères qui indique sur quelle étagère continuer.</p>
+</div>
+
+<h3>Ce que FAT32 fait concrètement</h3>
+<div class="g3">
+  <div class="card l-purple">
+    <strong>📁 Organiser</strong>
+    <p style="margin-top:8px;font-size:13.5px">Créer des répertoires et sous-répertoires pour classer les fichiers en arborescence.</p>
+  </div>
+  <div class="card l-teal">
+    <strong>💾 Stocker</strong>
+    <p style="margin-top:8px;font-size:13.5px">Allouer des clusters aux fichiers et les chaîner dans la table FAT.</p>
+  </div>
+  <div class="card l-amber">
+    <strong>🔍 Retrouver</strong>
+    <p style="margin-top:8px;font-size:13.5px">Utiliser le répertoire + la FAT pour localiser et lire un fichier rapidement.</p>
+  </div>
+</div>
+
+<h3>Schéma général d'une partition FAT32</h3>
+<pre>
+<span class="d">┌─────────────────────────────────────────────────────────┐</span>
+<span class="d">│</span>                    <span class="w bold">PARTITION FAT32</span>                         <span class="d">│</span>
+<span class="d">│</span>                                                         <span class="d">│</span>
+<span class="d">│</span>  <span class="a">[ Secteur Boot   ]</span>  Comment démarrer + tous les paramètres <span class="d">│</span>
+<span class="d">│</span>  <span class="a">[ Zone réservée  ]</span>  FSInfo, copies de sauvegarde           <span class="d">│</span>
+<span class="d">│</span>  <span class="t">[ FAT1 ][ FAT2  ]</span>  Plan de tous les clusters              <span class="d">│</span>
+<span class="d">│</span>  <span class="g">[ Clusters de données : C2, C3, C4, C5, C6 ... ]</span>        <span class="d">│</span>
+<span class="d">│</span>         Répertoires et fichiers vivent ici               <span class="d">│</span>
+<span class="d">└─────────────────────────────────────────────────────────┘</span>
+
+<span class="a">Secteur Boot</span>  → dit : <span class="t">"la FAT commence au secteur 2080"</span>
+<span class="t">Table FAT    </span> → dit : <span class="p">"Fichier A = clusters 5 → 8 → 12 → FIN"</span>
+<span class="g">Clusters     </span> → contiennent les octets réels des fichiers
+</pre>
+</section>
+
+<!-- SECTION 1 -->
+<section id="s1">
+<div class="sec-tag">Concepts de base</div>
+<h2><span class="n">1.</span>Secteur et Cluster</h2>
+<p class="lead">Deux unités fondamentales à maîtriser avant tout le reste.</p>
+
+<h3>1.1 Le Secteur — unité physique du disque</h3>
+<p>Un disque est physiquement découpé en petites cases : les <strong>secteurs</strong>. C'est la plus petite unité que le disque peut lire ou écrire.</p>
+
+<div class="card l-purple">
+  <strong>Taille standard :</strong> 1 secteur = <span style="color:var(--purple);font-weight:700">512 octets</span><br>
+  <span style="color:var(--text2);font-size:13.5px">Les disques modernes peuvent utiliser 4096 octets (Advanced Format 4K).</span>
+</div>
+
+<pre>
+<span class="d">DISQUE DUR — vue physique</span>
+<span class="d">┌──────┬──────┬──────┬──────┬──────┬──────┬──────┬──────┐</span>
+<span class="d">│</span> <span class="p">S  0</span> <span class="d">│</span> <span class="p">S  1</span> <span class="d">│</span> <span class="p">S  2</span> <span class="d">│</span> <span class="p">S  3</span> <span class="d">│</span> <span class="p">S  4</span> <span class="d">│</span> <span class="p">S  5</span> <span class="d">│</span> <span class="p">S  6</span> <span class="d">│</span> <span class="p">S  7</span> <span class="d">│</span>
+<span class="d">│512o  │512o  │512o  │512o  │512o  │512o  │512o  │512o  │</span>
+<span class="d">└──────┴──────┴──────┴──────┴──────┴──────┴──────┴──────┘</span>
+  ↑ chaque case = 1 secteur = 512 octets
+</pre>
+
+<h3>1.2 Le Cluster — unité logique d'allocation</h3>
+<p>Le secteur est trop petit pour gérer efficacement. FAT32 groupe plusieurs secteurs consécutifs pour former un <strong>cluster</strong>. C'est l'unité d'allocation : quand FAT32 alloue de l'espace, il alloue des clusters entiers.</p>
+
+<div class="tip amber">
+  <span class="ico">⚠️</span>
+  <p><strong>Règle fondamentale :</strong> un cluster appartient à <strong>un seul fichier à la fois</strong>. Même si le fichier n'utilise qu'1 octet du cluster, tout le cluster lui est réservé. L'espace inutilisé est perdu (fragmentation interne).</p>
+</div>
+
+<pre>
+<span class="d">Exemple : cluster = 8 secteurs × 512 octets = <span class="a">4096 octets = 4 Ko</span></span>
+
+<span class="d">┌──────┬──────┬──────┬──────┬──────┬──────┬──────┬──────┐</span>
+<span class="d">│</span> <span class="p">S  0</span> <span class="d">│</span> <span class="p">S  1</span> <span class="d">│</span> <span class="p">S  2</span> <span class="d">│</span> <span class="p">S  3</span> <span class="d">│</span> <span class="p">S  4</span> <span class="d">│</span> <span class="p">S  5</span> <span class="d">│</span> <span class="p">S  6</span> <span class="d">│</span> <span class="p">S  7</span> <span class="d">│</span>
+<span class="d">└──────┴──────┴──────┴──────┴──────┴──────┴──────┴──────┘</span>
+<span class="t">│←────────────────── Cluster 2 (4 Ko) ──────────────────→│</span>
+
+<span class="d">┌──────┬──────┬──────┬──────┬──────┬──────┬──────┬──────┐</span>
+<span class="d">│</span> <span class="p">S  8</span> <span class="d">│</span> <span class="p">S  9</span> <span class="d">│</span> <span class="p">S 10</span> <span class="d">│</span> <span class="p">S 11</span> <span class="d">│</span> <span class="p">S 12</span> <span class="d">│</span> <span class="p">S 13</span> <span class="d">│</span> <span class="p">S 14</span> <span class="d">│</span> <span class="p">S 15</span> <span class="d">│</span>
+<span class="d">└──────┴──────┴──────┴──────┴──────┴──────┴──────┴──────┘</span>
+<span class="t">│←────────────────── Cluster 3 (4 Ko) ──────────────────→│</span>
+</pre>
+
+<h3>1.3 Exemple concret : allocation de fichiers</h3>
+<pre>
+<span class="d">Taille cluster = 4 Ko (8 secteurs × 512 octets)</span>
+
+<span class="c">━━━ Fichier A : photo.jpg (3 Ko) ━━━</span>
+<span class="d">  → 3 Ko &lt; 4 Ko → 1 seul cluster suffit</span>
+  <span class="d">┌──────────────────────────────────────┐</span>
+  <span class="d">│</span> <span class="c">Données photo.jpg (3 Ko)</span>             <span class="d">│</span>
+  <span class="d">│</span> <span class="d">░░░░░░░░ 1 Ko gaspillé ░░░░░░░░</span>       <span class="d">│  ← fragmentation interne</span>
+  <span class="d">└──────────────────────────────────────┘</span>
+             <span class="d">Cluster 2</span>
+
+<span class="t">━━━ Fichier B : film.mp4 (10 Ko) ━━━</span>
+<span class="d">  → 10 Ko / 4 Ko = 2.5 → arrondi à 3 clusters</span>
+  <span class="d">┌────────────────┐  ┌────────────────┐  ┌────────────────────────┐</span>
+  <span class="d">│</span> <span class="t">film.mp4</span>       <span class="d">│  │</span> <span class="t">film.mp4</span>       <span class="d">│  │</span> <span class="t">film.mp4 (2 Ko)</span>        <span class="d">│</span>
+  <span class="d">│</span> <span class="t">partie 1 (4Ko)</span> <span class="d">│  │</span> <span class="t">partie 2 (4Ko)</span> <span class="d">│  │</span> <span class="d">░░░ 2 Ko gaspillé ░░░░░</span> <span class="d">│</span>
+  <span class="d">└────────────────┘  └────────────────┘  └────────────────────────┘</span>
+      <span class="d">Cluster 5</span>            <span class="d">Cluster 8</span>            <span class="d">Cluster 9</span>
+  <span class="d">  FAT[5]=8           FAT[8]=9             FAT[9]=0x0FFFFFFF (FIN)</span>
+</pre>
+
+<div class="tw">
+<table>
+<thead><tr><th>Capacité disque</th><th>Taille cluster FAT32</th><th>Secteurs/cluster</th></tr></thead>
+<tbody>
+<tr><td class="pos">≤ 512 Mo</td><td>512 octets</td><td>1</td></tr>
+<tr><td class="pos">513 Mo – 8 Go</td><td class="val">4 Ko</td><td>8</td></tr>
+<tr><td class="pos">8 Go – 16 Go</td><td>8 Ko</td><td>16</td></tr>
+<tr><td class="pos">16 Go – 32 Go</td><td>16 Ko</td><td>32</td></tr>
+<tr><td class="pos">32 Go et plus</td><td>32 Ko</td><td>64</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- SECTION 2 -->
+<section id="s2">
+<div class="sec-tag">Concepts de base</div>
+<h2><span class="n">2.</span>Le Répertoire</h2>
+<p class="lead">Un répertoire (dossier) est un <strong>fichier spécial</strong> dont le contenu est une liste d'entrées de 32 octets, chacune décrivant un fichier ou sous-dossier.</p>
+
+<div class="tip teal">
+  <span class="ico">📂</span>
+  <p><strong>Le répertoire ne contient PAS les données des fichiers !</strong> Il contient seulement des informations <em>sur</em> les fichiers : leur nom, leur taille, leur 1er cluster. Les vraies données sont dans les clusters.</p>
+</div>
+
+<h3>2.1 Exemple de contenu d'un répertoire</h3>
+<pre>
+<span class="d">RÉPERTOIRE : C:\Mes Documents\</span>
+<span class="d">╔════════════════════════════════════════════════════════════╗</span>
+<span class="d">║</span> <span class="p">Entrée 1</span> (32 octets)                                        <span class="d">║</span>
+<span class="d">║</span>   Nom         : <span class="w">photo.jpg</span>                                   <span class="d">║</span>
+<span class="d">║</span>   Taille      : <span class="a">3 145 728 octets (3 Mo)</span>                     <span class="d">║</span>
+<span class="d">║</span>   1er cluster : <span class="t">157</span>  ← pointer dans la FAT pour lire        <span class="d">║</span>
+<span class="d">║</span>   Date créat. : 18/05/2026                                  <span class="d">║</span>
+<span class="d">╠════════════════════════════════════════════════════════════╣</span>
+<span class="d">║</span> <span class="p">Entrée 2</span> (32 octets)                                        <span class="d">║</span>
+<span class="d">║</span>   Nom         : <span class="w">rapport.pdf</span>                                 <span class="d">║</span>
+<span class="d">║</span>   Taille      : <span class="a">512 000 octets</span>                              <span class="d">║</span>
+<span class="d">║</span>   1er cluster : <span class="t">302</span>                                         <span class="d">║</span>
+<span class="d">╠════════════════════════════════════════════════════════════╣</span>
+<span class="d">║</span> <span class="p">Entrée 3</span> (32 octets)                                        <span class="d">║</span>
+<span class="d">║</span>   Nom         : <span class="w">Musique</span>                                     <span class="d">║</span>
+<span class="d">║</span>   Attribut    : <span class="k">RÉPERTOIRE</span>  ← c'est un sous-dossier !      <span class="d">║</span>
+<span class="d">║</span>   1er cluster : <span class="t">89</span>   ← cluster du contenu du sous-dossier   <span class="d">║</span>
+<span class="d">║</span>   Taille      : 0    ← toujours 0 pour les répertoires       <span class="d">║</span>
+<span class="d">╚════════════════════════════════════════════════════════════╝</span>
+</pre>
+
+<h3>2.2 Le répertoire est lui-même stocké dans des clusters</h3>
+<pre>
+<span class="d">Le répertoire = fichier spécial → il occupe des clusters dans la zone de données</span>
+
+<span class="d">Clusters de données :</span>
+<span class="d">┌──────────────────────────┐</span>
+<span class="d">│</span>  <span class="t bold">Cluster 2</span> (racine \)    <span class="d">│</span>  ← indiqué par secteur boot position 44
+<span class="d">│</span>  <span class="p">[photo.jpg | cluster=157]</span><span class="d">│</span>
+<span class="d">│</span>  <span class="p">[Musique\  | cluster=89] </span><span class="d">│</span>
+<span class="d">└──────────────────────────┘</span>
+<span class="d">┌──────────────────────────┐</span>
+<span class="d">│</span>  <span class="a bold">Cluster 89</span> (Musique\)  <span class="d">│</span>  ← contenu du dossier Musique
+<span class="d">│</span>  <span class="p">[song1.mp3 | cluster=100]</span><span class="d">│</span>
+<span class="d">│</span>  <span class="p">[song2.mp3 | cluster=200]</span><span class="d">│</span>
+<span class="d">└──────────────────────────┘</span>
+<span class="d">┌──────────────────────────┐</span>
+<span class="d">│</span>  <span class="c bold">Cluster 157</span>             <span class="d">│</span>  ← données réelles de photo.jpg
+<span class="d">│</span>  <span class="d">FF D8 FF E0 00 10 4A ...</span><span class="d">│</span>  ← octets JPEG
+<span class="d">└──────────────────────────┘</span>
+</pre>
+
+<h3>2.3 Répertoire racine : FAT16 vs FAT32</h3>
+<div class="compare">
+  <div class="cmp-hdr fat16">FAT16</div>
+  <div class="cmp-hdr fat32">FAT32</div>
+  <div style="display:contents">
+    <div class="cmp-cell fat16side bad">Zone FIXE sur le disque (hors clusters)</div>
+    <div class="cmp-cell fat32side good">Stocké dans des clusters normaux (comme tout dossier)</div>
+  </div>
+  <div style="display:contents">
+    <div class="cmp-cell fat16side bad">Max 512 fichiers à la racine (taille figée au formatage)</div>
+    <div class="cmp-cell fat32side good">Illimité — grandit en prenant de nouveaux clusters</div>
+  </div>
+  <div style="display:contents">
+    <div class="cmp-cell fat16side">Position 17 du BPB = 512 (nombre d'entrées)</div>
+    <div class="cmp-cell fat32side">Position 17 du BPB = <strong>0</strong> (non utilisé)</div>
+  </div>
+  <div style="display:contents">
+    <div class="cmp-cell fat16side">Emplacement fixe juste après les FATs</div>
+    <div class="cmp-cell fat32side good">Emplacement indiqué dans le secteur boot (position 44)</div>
+  </div>
+</div>
+</section>
+
+<!-- SECTION 3 -->
+<section id="s3">
+<div class="sec-tag">Architecture</div>
+<h2><span class="n">3.</span>Structure d'une Partition FAT32</h2>
+<p class="lead">Une partition FAT32 est divisée en 4 zones dans cet ordre précis et immuable.</p>
+
+<div class="partition">
+  <div class="prow zone-boot">
+    <div class="prow-idx">Secteur 0</div>
+    <div class="prow-content">
+      <div class="prow-name" style="color:var(--amber)">🔑 Secteur Boot</div>
+      <div class="prow-desc">Programme de démarrage + BPB + section FAT32. 512 octets. C'est la carte d'identité de la partition. Contient TOUS les paramètres.</div>
+    </div>
+  </div>
+  <div class="prow zone-res">
+    <div class="prow-idx">Secteur 1 → N-1</div>
+    <div class="prow-content">
+      <div class="prow-name" style="color:var(--purple)">📋 Zone Réservée</div>
+      <div class="prow-desc">Le secteur boot EN FAIT PARTIE. Contient aussi FSInfo (secteur 1) et copie du boot (secteur 6). Taille = valeur aux octets 14-15 du BPB. Typiquement 32 secteurs.</div>
+    </div>
+  </div>
+  <div class="prow zone-fat">
+    <div class="prow-idx">Secteur N</div>
+    <div class="prow-content">
+      <div class="prow-name" style="color:var(--teal)">🗺️ FAT1 (Table FAT principale)</div>
+      <div class="prow-desc">Plan de TOUS les clusters : libre, occupé, prochain cluster. 4 octets par entrée. Taille = valeur position 36 du secteur boot.</div>
+    </div>
+  </div>
+  <div class="prow zone-fat">
+    <div class="prow-idx">Secteur N+x</div>
+    <div class="prow-content">
+      <div class="prow-name" style="color:var(--teal)">🗺️ FAT2 (Copie de sauvegarde)</div>
+      <div class="prow-desc">Copie miroir de FAT1. Si FAT1 est corrompue, FAT2 permet la restauration. Même taille que FAT1.</div>
+    </div>
+  </div>
+  <div class="prow zone-data">
+    <div class="prow-idx">Cluster 2 → fin</div>
+    <div class="prow-content">
+      <div class="prow-name" style="color:var(--green)">📦 Zone de données (Clusters)</div>
+      <div class="prow-desc">Tous les répertoires et fichiers vivent ici. Clusters numérotés à partir de 2 (0 et 1 sont réservés dans la FAT).</div>
+    </div>
+  </div>
+</div>
+
+<div class="tip teal">
+  <span class="ico">📌</span>
+  <p><strong>Important :</strong> Le secteur boot est <em>inclus</em> dans la zone réservée. La zone réservée commence au secteur 0 (le boot) et se termine juste avant FAT1. Sa taille totale est indiquée aux octets 14-15 du BPB.</p>
+</div>
+
+<pre>
+<span class="d">Exemple concret (valeurs typiques) :</span>
+<span class="d">  secteurs réservés  = 32</span>
+<span class="d">  secteurs par FAT   = 256</span>
+<span class="d">  secteurs/cluster   = 8</span>
+<span class="d">  LBA départ partition = 2048</span>
+
+<span class="a">Secteur 2048</span>    : <span class="a">Secteur Boot</span>                    ← début zone réservée
+<span class="d">Secteur 2049</span>    : FSInfo
+<span class="d">Secteur 2054</span>    : Copie du Boot (secteur 6)
+<span class="d">Secteur 2055–79 </span>: (réservés)                       ← fin zone réservée
+<span class="t">Secteur 2080</span>    : <span class="t">FAT1 début</span>                      ← = 2048 + 32
+<span class="t">Secteur 2335</span>    : FAT1 fin
+<span class="t">Secteur 2336</span>    : <span class="t">FAT2 début</span>
+<span class="t">Secteur 2591</span>    : FAT2 fin
+<span class="g">Secteur 2592</span>    : <span class="g">Cluster 2 (1er cluster, racine \)</span>  ← = 2048+32+2×256
+<span class="g">Secteur 2600</span>    : Cluster 3
+<span class="g">...</span>
+</pre>
+</section>
+
+<!-- SECTION 4 -->
+<section id="s4">
+<div class="sec-tag">Slide 17</div>
+<h2><span class="n">4.</span>Le Secteur Boot — Structure globale</h2>
+<p class="lead">Le secteur boot est le tout premier secteur (secteur 0) de la partition. 512 octets répartis en 5 zones ayant chacune un rôle précis.</p>
+
+<div class="tip amber">
+  <span class="ico">🔄</span>
+  <p><strong>Séquence au démarrage :</strong> BIOS lit secteur 0 → vérifie signature <code>55AA</code> → exécute programme bootstrap → bootstrap charge l'OS.</p>
+</div>
+
+<div class="tw">
+<table>
+<thead><tr><th>Déplacement (hex)</th><th>Taille</th><th>Contenu</th><th>Explication et exemple</th></tr></thead>
+<tbody>
+<tr>
+  <td class="pos">00h – 02h</td><td>3 octets</td>
+  <td><strong>Instruction JMP</strong></td>
+  <td>Code assembleur <code>EB xx 90</code> qui saute au programme bootstrap. Évite d'exécuter les données BPB comme du code machine.<span class="note">Exemple : EB 58 90 → saut de 88 octets vers l'avant</span></td>
+</tr>
+<tr>
+  <td class="pos">03h – 0Ah</td><td>8 octets</td>
+  <td><strong>Nom OEM / Version</strong></td>
+  <td>Identifie qui a formaté la partition.<span class="note">Exemple : "MSDOS5.0" ou "MSWIN4.1" (8 caractères ASCII)</span></td>
+</tr>
+<tr>
+  <td class="pos">0Bh – 23h</td><td>25 octets</td>
+  <td><strong style="color:var(--teal)">BPB</strong></td>
+  <td>BIOS Parameter Block : description physique du disque. <span class="badge ball">→ Slide 18</span><span class="note">Contient : octets/secteur, secteurs/cluster, secteurs réservés, nombre de FATs...</span></td>
+</tr>
+<tr>
+  <td class="pos">24h – 59h</td><td>54 octets</td>
+  <td><strong style="color:var(--amber)">Section FAT32</strong></td>
+  <td>Paramètres spécifiques FAT32 qui étendent le BPB. <span class="badge b32">→ Slide 19</span><span class="note">Contient : secteurs/FAT32, 1er cluster racine, emplacement FSInfo...</span></td>
+</tr>
+<tr>
+  <td class="pos">5Ah – 1FDh</td><td>~420 octets</td>
+  <td><strong style="color:var(--green)">Programme Bootstrap</strong></td>
+  <td>Code machine qui charge et lance l'OS. L'instruction JMP pointe directement ici.<span class="note">Contient un message d'erreur si l'OS est absent : "Non-system disk or disk error"</span></td>
+</tr>
+<tr>
+  <td class="pos">1FEh – 1FFh</td><td>2 octets</td>
+  <td><strong style="color:var(--coral)">Signature 55AA</strong></td>
+  <td>Marqueur de secteur bootable. Le BIOS vérifie ces 2 octets avant tout.<span class="note">Stocké en little-endian → octets lus : 55h puis AAh. Si absent → BIOS refuse de booter depuis cette partition.</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<h3>Pourquoi l'instruction JMP en premier ?</h3>
+<pre>
+<span class="d">┌──────────────────────────────────────────────────────────┐</span>
+<span class="d">│ Octet 00 :</span> <span class="a">JMP → saute au bootstrap</span>  <span class="d">──────────────────┐ │</span>
+<span class="d">│ Octet 03 : OEM Name (données)                           │ │</span>
+<span class="d">│ Octet 0B : BPB (données — pas du code machine !)        │ │</span>
+<span class="d">│ Octet 24 : Section FAT32 (données)                      │ │</span>
+<span class="g">│ Octet 5A : Programme Bootstrap ◄────────────────────────┘ │</span>
+<span class="d">│ Octet 1FE: Signature 55AA                                 │</span>
+<span class="d">└──────────────────────────────────────────────────────────┘</span>
+<span class="d">Sans JMP, le CPU lirait le BPB comme du code → crash immédiat.</span>
+</pre>
+</section>
+
+<!-- SECTION 5 -->
+<section id="s5">
+<div class="sec-tag">Slide 18</div>
+<h2><span class="n">5.</span>BPB — BIOS Parameter Block</h2>
+<p class="lead">Octets <strong>0Bh à 23h</strong> du secteur boot (25 octets). Description physique du disque. <strong>Tous les calculs d'adresses dépendent de ces valeurs.</strong></p>
+
+<div class="tw">
+<table>
+<thead><tr><th>Position</th><th>Taille</th><th>Contenu</th><th>Explication et exemple concret</th></tr></thead>
+<tbody>
+<tr>
+  <td class="pos">11–12 (0Bh)</td><td>2 oct.</td>
+  <td><strong>Octets par secteur</strong></td>
+  <td class="val">512<span class="note">Base de tout calcul. 1 cluster = secteurs/cluster × 512 octets. Valeur standard sur pratiquement tous les disques.</span></td>
+</tr>
+<tr>
+  <td class="pos">13 (0Dh)</td><td>1 oct.</td>
+  <td><strong>Secteurs par cluster</strong></td>
+  <td>Ex: 8 → cluster = 4 Ko<span class="note">Toujours une puissance de 2 : 1, 2, 4, 8, 16, 32, 64. Détermine la granularité de l'allocation. <strong>Utilisé dans le calcul de l'adresse de chaque cluster.</strong></span></td>
+</tr>
+<tr>
+  <td class="pos">14–15 (0Eh)</td><td>2 oct.</td>
+  <td><strong style="color:var(--teal)">Secteurs réservés</strong></td>
+  <td>Ex: 32<span class="note">Taille totale de la zone réservée (boot inclus). <strong>Utilisé pour calculer où commence FAT1.</strong> FAT1 commence au secteur : début_partition + cette_valeur.</span></td>
+</tr>
+<tr>
+  <td class="pos">16 (10h)</td><td>1 oct.</td>
+  <td><strong>Nombre de FATs</strong></td>
+  <td>Toujours 2<span class="note">FAT1 (principale) + FAT2 (sauvegarde). <strong>Utilisé pour calculer où commencent les clusters.</strong> 1er_cluster = début + sect_rés + nb_FAT × sect_par_FAT</span></td>
+</tr>
+<tr>
+  <td class="pos">17–18 (11h)</td><td>2 oct.</td>
+  <td><strong>Entrées répertoire racine</strong></td>
+  <td><span class="badge b32">FAT32 = 0</span> <span class="badge b16">FAT16 = ex 512</span><span class="note">En FAT16, définissait la taille fixe de la racine (512 × 32 = 16384 octets). En FAT32, la racine est dans des clusters normaux → ce champ est inutilisé, vaut 0.</span></td>
+</tr>
+<tr>
+  <td class="pos">19–20 (13h)</td><td>2 oct.</td>
+  <td><strong>Secteurs (petite partition)</strong></td>
+  <td><span class="badge b32">FAT32 = 0</span><span class="note">Utilisé seulement si partition &lt; 32 Mo. En FAT32, vaut 0 → on utilise la position 32 (4 octets) à la place.</span></td>
+</tr>
+<tr>
+  <td class="pos">21 (15h)</td><td>1 oct.</td>
+  <td><strong>Descripteur support</strong></td>
+  <td>F8h = disque dur<span class="note">F8h = disque fixe, F0h = disquette amovible. Aussi stocké dans les 2 premiers octets de la FAT pour cohérence.</span></td>
+</tr>
+<tr>
+  <td class="pos">22–23 (16h)</td><td>2 oct.</td>
+  <td><strong>Secteurs par FAT (FAT12/16)</strong></td>
+  <td><span class="badge b32">FAT32 = 0</span><span class="note">Remplacé par la position 36 de la section FAT32 (sur 4 octets au lieu de 2). Ce champ vaut 0 en FAT32.</span></td>
+</tr>
+<tr>
+  <td class="pos">24–25 (18h)</td><td>2 oct.</td>
+  <td><strong>Secteurs par piste</strong></td>
+  <td>63<span class="note">Géométrie CHS. Utilisé par les vieux BIOS. Peu pertinent avec l'adressage LBA.</span></td>
+</tr>
+<tr>
+  <td class="pos">26–27 (1Ah)</td><td>2 oct.</td>
+  <td><strong>Nombre de têtes</strong></td>
+  <td>255<span class="note">Nombre de têtes de lecture/écriture du disque. Fait partie de la géométrie CHS.</span></td>
+</tr>
+<tr>
+  <td class="pos">28–31 (1Ch)</td><td>4 oct.</td>
+  <td><strong>Secteurs cachés</strong></td>
+  <td>Ex: 2048<span class="note">Secteurs entre le début du disque physique et le début de cette partition. 0 si disque non partitionné.</span></td>
+</tr>
+<tr>
+  <td class="pos">32–35 (20h)</td><td>4 oct.</td>
+  <td><strong>Nombre total de secteurs</strong></td>
+  <td>Ex: 200 000 000<span class="note">Taille totale de la partition en secteurs. Utilisé car la position 19-20 vaut 0 en FAT32 (grande partition).</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- SECTION 6 -->
+<section id="s6">
+<div class="sec-tag">Slide 19</div>
+<h2><span class="n">6.</span>Section FAT32</h2>
+<p class="lead">Octets <strong>24h à 59h</strong> (54 octets). Extension FAT32 du BPB pour les informations que FAT12/16 n'ont pas.</p>
+
+<div class="card l-purple">
+  <strong>Pourquoi une section supplémentaire ?</strong><br>
+  <span style="color:var(--text2);font-size:13.5px">Le BPB original était pour FAT12/16. FAT32 gère des disques bien plus grands (champs sur 4 octets au lieu de 2) et a besoin de nouvelles infos : emplacement de la racine dans les clusters, FSInfo pour optimiser la recherche d'espace libre...</span>
+</div>
+
+<div class="tw">
+<table>
+<thead><tr><th>Position</th><th>Taille</th><th>Contenu</th><th>Explication et exemple</th></tr></thead>
+<tbody>
+<tr>
+  <td class="pos">36–39 (24h)</td><td>4 oct.</td>
+  <td><strong style="color:var(--teal)">Secteurs par FAT32</strong></td>
+  <td>Ex: 256<span class="note">Remplace position 22 (qui vaut 0 en FAT32). Sur 4 octets pour les grands disques. <strong>Utilisé pour calculer l'adresse du 1er cluster :</strong> 1er_cluster = départ + sect_rés + 2 × cette_valeur</span></td>
+</tr>
+<tr>
+  <td class="pos">40–41 (28h)</td><td>2 oct.</td>
+  <td><strong>Flags mirroring FAT</strong></td>
+  <td>0x0000 = miroir actif<span class="note">Si bit7=0 → toute écriture dans FAT1 copiée dans FAT2 (sécurité maximale). Si bit7=1 → seule la FAT indiquée par bits 0-3 est active (mode repair).</span></td>
+</tr>
+<tr>
+  <td class="pos">42–43 (2Ah)</td><td>2 oct.</td>
+  <td><strong>Version FAT32</strong></td>
+  <td>0x0000<span class="note">Numéro de version. 0x0000 = version 0.0. Permet aux futurs OS de détecter des versions inconnues.</span></td>
+</tr>
+<tr>
+  <td class="pos">44–47 (2Ch)</td><td>4 oct.</td>
+  <td><strong style="color:var(--amber)">1er cluster répertoire racine</strong></td>
+  <td class="val">2 (généralement)<span class="note"><strong>Très important !</strong> En FAT32, la racine \ est dans un cluster comme n'importe quel dossier. Ce champ dit lequel. Peut changer si le cluster 2 est défectueux (marqué 0x0FFFFFF7 dans la FAT).</span></td>
+</tr>
+<tr>
+  <td class="pos">48–49 (30h)</td><td>2 oct.</td>
+  <td><strong>Secteur FSInfo</strong></td>
+  <td>1<span class="note">Secteur (dans la zone réservée) du FSInfo. Ce fichier stocke le nombre de clusters libres → évite de parcourir toute la FAT pour trouver de l'espace. Optimisation de performance.</span></td>
+</tr>
+<tr>
+  <td class="pos">50–51 (32h)</td><td>2 oct.</td>
+  <td><strong>Copie du secteur boot</strong></td>
+  <td>6<span class="note">Numéro du secteur contenant une copie du boot (dans la zone réservée). Si le boot original est corrompu → on peut le restaurer depuis cette copie. Fiabilité.</span></td>
+</tr>
+<tr>
+  <td class="pos">52–63 (34h)</td><td>12 oct.</td>
+  <td><strong>Réservé</strong></td>
+  <td>12 × 0x00<span class="note">Réservés pour les futures versions. Doivent être mis à zéro lors du formatage.</span></td>
+</tr>
+<tr>
+  <td class="pos">64 (40h)</td><td>1 oct.</td>
+  <td><strong>BIOS Drive Number</strong></td>
+  <td>0x80<span class="note">0x80 = 1er disque dur. 0x81 = 2ème disque. Utilisé par le bootstrap pour identifier le disque de boot.</span></td>
+</tr>
+<tr>
+  <td class="pos">65 (41h)</td><td>1 oct.</td>
+  <td><strong>Réservé NT</strong></td>
+  <td>0x00<span class="note">Utilisé en interne par Windows NT. Généralement 0.</span></td>
+</tr>
+<tr>
+  <td class="pos">66 (42h)</td><td>1 oct.</td>
+  <td><strong>Signature étendue</strong></td>
+  <td>0x29<span class="note">Si vaut 0x29 → les 3 champs suivants (numéro série, label, type FS) sont présents et valides. Indicateur de validité.</span></td>
+</tr>
+<tr>
+  <td class="pos">67–70 (43h)</td><td>4 oct.</td>
+  <td><strong>Numéro de série</strong></td>
+  <td>Aléatoire<span class="note">Généré lors du formatage. Identifie de manière unique la partition. Ex: 0xA4B9C2D1. Windows l'utilise pour détecter un changement de media.</span></td>
+</tr>
+<tr>
+  <td class="pos">71–81 (47h)</td><td>11 oct.</td>
+  <td><strong>Label du volume</strong></td>
+  <td>"MON_DISQUE "<span class="note">Nom donné lors du formatage. Complété par des espaces jusqu'à 11 caractères. Ex: "WINDOWS    " ou "DATA       ". Affiché dans l'explorateur.</span></td>
+</tr>
+<tr>
+  <td class="pos">82–89 (52h)</td><td>8 oct.</td>
+  <td><strong>Type de système</strong></td>
+  <td>"FAT32   "<span class="note">Purement informatif. L'OS ne l'utilise pas pour identifier le FS. Il se base sur la table de partitions.</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- SECTION 7 -->
+<section id="s7">
+<div class="sec-tag">Cœur de FAT32</div>
+<h2><span class="n">7.</span>La Table FAT</h2>
+<p class="lead">La FAT est le <strong>cœur de FAT32</strong>. C'est un tableau où chaque case correspond à un cluster du disque et indique son état.</p>
+
+<h3>7.1 Structure de la FAT</h3>
+<pre>
+<span class="d">Table FAT32 : une entrée de 4 octets par cluster</span>
+
+<span class="d">Index │ Valeur (hex)  │ Signification</span>
+<span class="d">──────┼───────────────┼────────────────────────────────────</span>
+<span class="d">  0   │ 0x0FFFFFF8    │ Réservé (code du type de media)</span>
+<span class="d">  1   │ 0x0FFFFFFF    │ Réservé</span>
+<span class="t">  2   │ 0x00000003    │</span> <span class="t">→ cluster suivant est le 3</span>
+<span class="t">  3   │ 0x0FFFFFFF    │</span> <span class="a">Dernier cluster (EOF) du fichier</span>
+<span class="d">  4   │ 0x00000000    │ Cluster LIBRE</span>
+<span class="d">  5   │ 0x00000000    │ Cluster LIBRE</span>
+<span class="p">  6   │ 0x00000007    │</span> <span class="p">→ cluster suivant est le 7</span>
+<span class="p">  7   │ 0x00000009    │</span> <span class="p">→ cluster suivant est le 9</span>
+<span class="p">  8   │ 0x00000000    │ Cluster LIBRE</span>
+<span class="p">  9   │ 0x0FFFFFFF    │</span> <span class="a">Dernier cluster (EOF)</span>
+</pre>
+
+<h3>7.2 Valeurs spéciales</h3>
+<div class="tw">
+<table>
+<thead><tr><th>Valeur (hex)</th><th>Signification</th><th>Exemple d'usage</th></tr></thead>
+<tbody>
+<tr><td class="pos">0x00000000</td><td>Cluster libre</td><td>FAT32 cherche ces entrées pour allouer de l'espace à un nouveau fichier</td></tr>
+<tr><td class="pos">0x0FFFFFF0–0x0FFFFFF6</td><td>Cluster réservé</td><td>Ne pas utiliser</td></tr>
+<tr><td class="pos">0x0FFFFFF7</td><td>Cluster défectueux</td><td>Secteur physiquement mauvais, le SGF le saute</td></tr>
+<tr><td class="pos">0x0FFFFFF8–0x0FFFFFFF</td><td><strong>Dernier cluster (EOF)</strong></td><td>Marque la fin d'un fichier. 0x0FFFFFFF est le plus courant.</td></tr>
+<tr><td class="pos">Toute valeur ≥ 2</td><td>Numéro du cluster suivant</td><td>Chaîne les morceaux d'un fichier entre eux</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>7.3 Exemple de chaîne FAT : lecture de film.mp4</h3>
+<p>L'entrée répertoire de film.mp4 dit : <code>1er cluster = 100</code></p>
+
+<div class="chain">
+  <div class="cluster-box">
+    <div class="cnum" style="background:rgba(167,139,250,.12);border-color:rgba(167,139,250,.4);color:var(--purple)">Répertoire</div>
+    <div class="cval">1er cluster=100</div>
+  </div>
+  <span class="arrow-ch">→</span>
+  <div class="cluster-box">
+    <div class="cnum active">100</div>
+    <div class="cval">FAT[100]=101</div>
+  </div>
+  <span class="arrow-ch">→</span>
+  <div class="cluster-box">
+    <div class="cnum active">101</div>
+    <div class="cval">FAT[101]=102</div>
+  </div>
+  <span class="arrow-ch">→</span>
+  <div class="cluster-box">
+    <div class="cnum active">102</div>
+    <div class="cval">FAT[102]=EOF</div>
+  </div>
+  <span class="arrow-ch">→</span>
+  <div class="cluster-box">
+    <div class="cnum endmark">FIN</div>
+    <div class="cval">0x0FFFFFFF</div>
+  </div>
+</div>
+
+<pre>
+<span class="d">L'OS suit la chaîne :</span>
+<span class="d">  1. Répertoire → 1er cluster = 100</span>
+<span class="t">  2. FAT[100] = 101   → lire cluster 100, puis aller au 101</span>
+<span class="t">  3. FAT[101] = 102   → lire cluster 101, puis aller au 102</span>
+<span class="a">  4. FAT[102] = 0x0FFFFFFF → lire cluster 102, c'est la FIN</span>
+
+<span class="d">Résultat : film.mp4 = données du cluster 100 + 101 + 102 (dans cet ordre)</span>
+</pre>
+</section>
+
+<!-- SECTION 8 -->
+<section id="s8">
+<div class="sec-tag">Répertoires FAT32</div>
+<h2><span class="n">8.</span>Entrées de Répertoire</h2>
+<p class="lead">Chaque fichier ou dossier est décrit par une <strong>entrée de 32 octets</strong>. FAT32 supporte le format court (8.3) et le format long (LFN).</p>
+
+<h3>8.1 Entrée format court (8.3) — structure des 32 octets</h3>
+<div class="tw">
+<table>
+<thead><tr><th>Offset (hex)</th><th>Taille</th><th>Champ</th><th>Détail et exemple</th></tr></thead>
+<tbody>
+<tr>
+  <td class="pos">00h – 07h</td><td>8 oct.</td>
+  <td><strong style="color:var(--purple)">Nom</strong></td>
+  <td>ASCII majuscules, complété par des espaces.<span class="note">Ex : "PROG    " pour le fichier PROG.EXE. Si octet[0] = 0xE5 → entrée supprimée. Si = 0x00 → fin du répertoire.</span></td>
+</tr>
+<tr>
+  <td class="pos">08h – 0Ah</td><td>3 oct.</td>
+  <td><strong style="color:var(--blue)">Extension</strong></td>
+  <td>Sans le point.<span class="note">Ex : "EXE", "TXT", "JPG". Le point n'est pas stocké.</span></td>
+</tr>
+<tr>
+  <td class="pos">0Bh</td><td>1 oct.</td>
+  <td><strong style="color:var(--amber)">Attributs</strong></td>
+  <td>Bit 0: read-only, Bit 1: caché, Bit 2: système, Bit 3: label, <strong>Bit 4: répertoire</strong>, Bit 5: archive<span class="note">0x20 = fichier normal (archive). 0x10 = sous-répertoire. 0x0F = entrée LFN.</span></td>
+</tr>
+<tr>
+  <td class="pos">14h – 15h</td><td>2 oct.</td>
+  <td><strong style="color:var(--green)">Cluster (poids fort)</strong></td>
+  <td>16 bits de poids fort du numéro du 1er cluster.<span class="note">En FAT32, le cluster est sur 32 bits, répartis entre ce champ et l'offset 1Ah.</span></td>
+</tr>
+<tr>
+  <td class="pos">1Ah – 1Bh</td><td>2 oct.</td>
+  <td><strong style="color:var(--green)">Cluster (poids faible)</strong></td>
+  <td>16 bits de poids faible.<span class="note">Numéro complet = (poids_fort &lt;&lt; 16) | poids_faible. Pointe dans la FAT pour trouver les données.</span></td>
+</tr>
+<tr>
+  <td class="pos">1Ch – 1Fh</td><td>4 oct.</td>
+  <td><strong style="color:var(--coral)">Taille fichier</strong></td>
+  <td>En octets, max 4 Go – 1.<span class="note">Pour les répertoires, ce champ vaut toujours 0 (taille non définie car grandit dynamiquement).</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<h3>8.2 Exemple d'entrée format court : fichier "PROG.EXE"</h3>
+<pre>
+<span class="d">Offset  Valeur hex                  Interprétation</span>
+<span class="d">──────  ──────────────────────────  ──────────────────────────────────</span>
+<span class="p">  00h   50 52 4F 47 20 20 20 20    "PROG    " (nom, 8 car.)</span>
+<span class="b">  08h   45 58 45                   "EXE" (extension)</span>
+<span class="a">  0Bh   20                         0x20 = attribut Archive</span>
+<span class="d">  0Ch   00                         Réservé (NT)</span>
+<span class="d">  0Dh   00                         0 millièmes de seconde à la création</span>
+<span class="d">  0Eh   6B 74                      Heure création (encodé sur 2 octets)</span>
+<span class="d">  10h   D2 34                      Date création</span>
+<span class="d">  12h   D2 34                      Date dernier accès</span>
+<span class="t">  14h   00 05                      1er cluster poids fort  = 0x0005</span>
+<span class="d">  16h   B0 78                      Heure dernière modification</span>
+<span class="d">  18h   D2 34                      Date dernière modification</span>
+<span class="t">  1Ah   D4 D8                      1er cluster poids faible = 0xD4D8</span>
+<span class="t">  → 1er cluster réel = (0x0005 &lt;&lt; 16) | 0xD4D8 = 0x0005D4D8 = 382 168</span>
+<span class="c">  1Ch   00 20 00 00                Taille = 0x00002000 = 8 192 octets = 8 Ko</span>
+</pre>
+
+<h3>8.3 Entrée format long (LFN)</h3>
+<p>Pour les noms de plus de 8 caractères ou contenant des minuscules/espaces, FAT32 utilise des entrées LFN supplémentaires (chacune de 32 octets) avant l'entrée courte.</p>
+
+<div class="card l-amber">
+  <strong>Règles du format long :</strong>
+  <ul style="margin-top:8px;padding-left:18px;color:var(--text2);font-size:13.5px;line-height:2">
+    <li>Chaque entrée LFN stocke <strong>13 caractères Unicode (UTF-16, 2 octets/char)</strong></li>
+    <li>Attribut LFN = <code>0x0F</code> identifie ces entrées spéciales</li>
+    <li>Les entrées LFN sont stockées <strong>avant</strong> l'entrée courte, en <strong>ordre inverse</strong></li>
+    <li>La dernière entrée LFN (dans l'ordre physique) a son <strong>bit 6 à 1</strong> (ex: 0x43 = 3ème et dernière)</li>
+    <li>Un <strong>checksum</strong> (octet 13) lie les entrées LFN à l'entrée courte correspondante</li>
+  </ul>
+</div>
+
+<h3>8.4 Exemple complet : "nom en format long.exemple.doc"</h3>
+<pre>
+<span class="d">Nom = 30 caractères → ceil(30/13) = 3 entrées LFN + 1 entrée courte</span>
+
+<span class="d">Ordre physique dans le répertoire (de haut en bas) :</span>
+
+<span class="a">  Entrée LFN n°3</span> <span class="d">(octet[0] = 43h = 0100 0011 → dernière + numéro 3)</span>
+  <span class="d">  Caractères 27–30 : ".doc" + remplissage FFFF FFFF FFFF</span>
+
+<span class="a">  Entrée LFN n°2</span> <span class="d">(octet[0] = 02h)</span>
+  <span class="d">  Caractères 14–26 : "long.exemple."</span>
+
+<span class="a">  Entrée LFN n°1</span> <span class="d">(octet[0] = 01h → première entrée)</span>
+  <span class="d">  Caractères  1–13 : "nom en format"</span>
+
+<span class="p">  Entrée COURTE</span>  <span class="d">(attributs normaux)</span>
+  <span class="p">  Nom court = NOMENF~1DOC</span>
+  <span class="d">             └──────┘└─┘└──┘</span>
+  <span class="d">              6 car.  ~1  EXT  (le point n'est pas stocké)</span>
+</pre>
+
+<div class="g2">
+  <div class="card l-teal">
+    <strong>Nom court généré automatiquement :</strong><br>
+    <code style="color:var(--teal);font-size:14px">NOMENF~1DOC</code><br>
+    <span style="color:var(--text2);font-size:13px">= 6 premiers car. valides + ~ + chiffre + extension (sans point)</span>
+  </div>
+  <div class="card l-purple">
+    <strong>Cas avec entrée courte uniquement :</strong>
+    <ul style="padding-left:16px;color:var(--text2);font-size:13px;margin-top:6px;line-height:1.9">
+      <li>Nom ≤ 8 car. en majuscules ou minuscules</li>
+      <li>Les entrées spéciales <code>.</code> et <code>..</code></li>
+    </ul>
+  </div>
+</div>
+
+<h3>8.5 Entrées "." et ".." créées à la création de chaque dossier</h3>
+<div class="g2">
+  <div class="card l-blue">
+    <strong style="color:var(--blue)">. (point simple)</strong><br>
+    <p style="margin-top:8px;font-size:13.5px">Référence au répertoire courant. Son 1er cluster = numéro du cluster de ce répertoire. Permet à l'OS de savoir "où je suis".</p>
+  </div>
+  <div class="card l-purple">
+    <strong style="color:var(--purple)">.. (deux points)</strong><br>
+    <p style="margin-top:8px;font-size:13.5px">Référence au répertoire parent. Son 1er cluster = cluster du parent. Vaut 0 si le parent est la racine \. Permet de remonter dans l'arbre.</p>
+  </div>
+</div>
+
+<div class="tip coral">
+  <span class="ico">⚠️</span>
+  <p>Le répertoire racine <code>\</code> ne contient <strong>PAS</strong> d'entrées <code>.</code> et <code>..</code> car il n'a pas de répertoire parent.</p>
+</div>
+</section>
+
+<!-- SECTION 9 -->
+<section id="s9">
+<div class="sec-tag">Calculs</div>
+<h2><span class="n">9.</span>Calculs des Adresses LBA</h2>
+<p class="lead">LBA (Logical Block Addressing) numérote tous les secteurs du disque de 0 à N-1. Ces 3 formules permettent de localiser n'importe quelle structure FAT32.</p>
+
+<div class="formula-box">
+  <div class="f-line">
+    <span style="color:var(--teal);min-width:260px">Adresse LBA de FAT1</span>
+    <span style="color:var(--text3)">=</span>
+    <span style="color:var(--text2)">LBA_départ_partition  +  <span style="color:var(--purple)">secteurs_réservés (pos.14)</span></span>
+  </div>
+  <div class="f-sep"></div>
+  <div class="f-line">
+    <span style="color:var(--teal);min-width:260px">Adresse LBA du 1er cluster</span>
+    <span style="color:var(--text3)">=</span>
+    <span style="color:var(--text2)">LBA_départ  +  <span style="color:var(--purple)">sect_rés</span>  +  <span style="color:var(--amber)">nb_FAT (pos.16)</span>  ×  <span style="color:var(--blue)">sect_FAT (pos.36)</span></span>
+  </div>
+  <div class="f-sep"></div>
+  <div class="f-line">
+    <span style="color:var(--teal);min-width:260px">Adresse LBA du cluster i</span>
+    <span style="color:var(--text3)">=</span>
+    <span style="color:var(--text2)">LBA_1er_cluster  +  (i − 2)  ×  <span style="color:var(--green)">sect_par_cluster (pos.13)</span></span>
+  </div>
+</div>
+
+<h3>Exemple chiffré complet</h3>
+
+<div class="card l-teal">
+  <strong>Données lues depuis le secteur boot :</strong>
+  <pre style="margin:10px 0 0;background:transparent;border:none;padding:0;font-size:13px">
+Secteurs réservés   (pos 14) = <span class="a">32</span>
+Nombre de FATs      (pos 16) = <span class="a">2</span>
+Secteurs par FAT    (pos 36) = <span class="a">256</span>
+Secteurs par cluster (pos 13)= <span class="a">8</span>
+LBA début partition          = <span class="a">2048</span></pre>
+</div>
+
+<pre>
+<span class="d">─── Calcul 1 : Adresse de FAT1 ────────────────────────────</span>
+<span class="t">LBA_FAT1</span> = LBA_départ + secteurs_réservés
+         = <span class="a">2048</span> + <span class="p">32</span>
+         = <span class="t bold">2080</span>
+<span class="d">→ FAT1 commence au secteur 2080 du disque</span>
+
+<span class="d">─── Calcul 2 : Adresse FAT2 ────────────────────────────────</span>
+<span class="t">LBA_FAT2</span> = LBA_FAT1 + secteurs_par_FAT
+         = <span class="t">2080</span> + <span class="a">256</span>
+         = <span class="t bold">2336</span>
+<span class="d">→ FAT2 commence au secteur 2336</span>
+
+<span class="d">─── Calcul 3 : 1er cluster (cluster 2) ─────────────────────</span>
+<span class="t">LBA_1er_cluster</span> = LBA_départ + sect_réservés + nb_FAT × sect_FAT
+                = <span class="a">2048</span> + <span class="p">32</span> + <span class="b">2</span> × <span class="g">256</span>
+                = 2048 + 32 + 512
+                = <span class="t bold">2592</span>
+<span class="d">→ Le cluster 2 (répertoire racine) commence au secteur 2592</span>
+
+<span class="d">─── Calcul 4 : Adresse du cluster 100 (ex: film.mp4) ───────</span>
+<span class="t">LBA_cluster_100</span> = LBA_1er_cluster + (100 - 2) × sect_par_cluster
+                = <span class="t">2592</span> + 98 × <span class="g">8</span>
+                = 2592 + 784
+                = <span class="t bold">3376</span>
+<span class="d">→ Le cluster 100 commence au secteur 3376</span>
+<span class="d">→ Il occupe les secteurs 3376 à 3383 (8 secteurs = 4 Ko)</span>
+</pre>
+</section>
+
+<!-- SECTION 10 -->
+<section id="s10">
+<div class="sec-tag">Exemple Complet</div>
+<h2><span class="n">10.</span>Exemple Complet — Du clic à la lecture</h2>
+<p class="lead">Vous double-cliquez sur <code>C:\Musique\song.mp3</code>. Voici exactement ce que FAT32 fait, étape par étape.</p>
+
+<div class="steps">
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <h4>Lire le secteur boot → récupérer les paramètres</h4>
+      <p>L'OS lit le secteur 0. Il extrait : secteurs réservés=32, secteurs/FAT=256, 1er cluster racine=2. Il calcule LBA 1er cluster = 2048+32+2×256 = 2592.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <h4>Lire le répertoire racine (cluster 2 = secteur 2592)</h4>
+      <p>L'OS lit 8 secteurs à partir de 2592. Il trouve les entrées : [MUSIQUE | attr=répertoire | cluster=45], [WINDOWS | ...], etc.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <h4>Trouver l'entrée "MUSIQUE" → cluster 45</h4>
+      <p>L'entrée "MUSIQUE" indique 1er cluster = 45. LBA cluster 45 = 2592 + (45-2)×8 = 2592 + 344 = 2936. L'OS lit à partir du secteur 2936.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">4</div>
+    <div class="step-body">
+      <h4>Lire le répertoire Musique (cluster 45 = secteur 2936)</h4>
+      <p>L'OS trouve les entrées : [SONG MP3 | taille=5 242 880 | cluster=100], [JAZZ MP3 | ...]. Il identifie "SONG MP3" comme cible.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">5</div>
+    <div class="step-body">
+      <h4>Suivre la chaîne FAT depuis le cluster 100</h4>
+      <p>FAT[100]=101, FAT[101]=102, FAT[102]=103, ..., jusqu'à FAT[109]=0x0FFFFFFF. Le fichier de 5 Mo occupe environ 1280 clusters de 4 Ko.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">6</div>
+    <div class="step-body">
+      <h4>Lire les données de chaque cluster et reconstituer le fichier</h4>
+      <p>Pour chaque cluster de la chaîne : calcul LBA → lecture des 8 secteurs → données passées au lecteur MP3. Résultat : song.mp3 joue.</p>
+    </div>
+  </div>
+</div>
+
+<h3>Vue globale de toutes les structures impliquées</h3>
+<pre>
+<span class="d">╔══════════════════════════════════════════════════════════════╗</span>
+<span class="d">║</span>                     <span class="w bold">PARTITION FAT32</span>                           <span class="d">║</span>
+<span class="d">╠══════════════════════════════════════════════════════════════╣</span>
+<span class="d">║</span> <span class="a">SECTEUR BOOT</span>  (secteur 2048)                                  <span class="d">║</span>
+<span class="d">║</span>   pos 14 = 32 (sect. rés.)  pos 36 = 256 (sect/FAT)           <span class="d">║</span>
+<span class="d">║</span>   pos 44 = 2  (1er cluster racine)                            <span class="d">║</span>
+<span class="d">╠══════════════════════════════════════════════════════════════╣</span>
+<span class="d">║</span> <span class="t">TABLE FAT</span>  (secteur 2080)                                     <span class="d">║</span>
+<span class="d">║</span>   FAT[2]  = <span class="t">0x0FFFFFFF</span>  → racine sur 1 cluster               <span class="d">║</span>
+<span class="d">║</span>   FAT[45] = <span class="t">0x0FFFFFFF</span>  → dossier Musique sur 1 cluster       <span class="d">║</span>
+<span class="d">║</span>   FAT[100]= <span class="t">101</span>          → song.mp3 continue au cluster 101   <span class="d">║</span>
+<span class="d">║</span>   FAT[101]= <span class="t">102</span>          → song.mp3 continue au cluster 102   <span class="d">║</span>
+<span class="d">║</span>   FAT[102]= <span class="a">0x0FFFFFFF</span>  → FIN de song.mp3                    <span class="d">║</span>
+<span class="d">╠══════════════════════════════════════════════════════════════╣</span>
+<span class="d">║</span> <span class="g">DONNÉES</span>  (secteur 2592 = cluster 2)                           <span class="d">║</span>
+<span class="d">║</span>   <span class="g">Cluster 2</span>  : Répertoire racine \                            <span class="d">║</span>
+<span class="d">║</span>               <span class="p">[MUSIQUE | attr=dir | cluster=45]</span>               <span class="d">║</span>
+<span class="d">║</span>               <span class="p">[WINDOWS | attr=dir | cluster=60]</span>               <span class="d">║</span>
+<span class="d">║</span>   <span class="g">Cluster 45</span> : Dossier Musique\                               <span class="d">║</span>
+<span class="d">║</span>               <span class="p">[SONG    MP3 | taille=5Mo | cluster=100]</span>        <span class="d">║</span>
+<span class="d">║</span>               <span class="p">[JAZZ    MP3 | taille=3Mo | cluster=200]</span>        <span class="d">║</span>
+<span class="d">║</span>   <span class="g">Cluster 100</span>: Données song.mp3 (octets 1 à 4 096)            <span class="d">║</span>
+<span class="d">║</span>   <span class="g">Cluster 101</span>: Données song.mp3 (octets 4 097 à 8 192)        <span class="d">║</span>
+<span class="d">║</span>   <span class="g">Cluster 102</span>: Données song.mp3 (octets 8 193 à ...)          <span class="d">║</span>
+<span class="d">╚══════════════════════════════════════════════════════════════╝</span>
+</pre>
+
+<h3>Suppression d'un fichier — suppression logique</h3>
+<pre>
+<span class="d">AVANT suppression de song.mp3 :</span>
+  <span class="d">Répertoire : [</span><span class="p">53 4F 4E 47...</span><span class="d">] ← "SONG" commence par 0x53</span>
+  <span class="t">FAT[100] = 101,  FAT[101] = 102,  FAT[102] = 0x0FFFFFFF</span>
+
+<span class="d">APRÈS suppression (Corbeille vidée) :</span>
+  <span class="d">Répertoire : [</span><span class="c bold">E5</span><span class="d"> 4F 4E 47...]  ← 1er octet remplacé par 0xE5</span>
+  <span class="t">FAT[100] = 0x00000000</span>  <span class="d">← cluster marqué LIBRE</span>
+  <span class="t">FAT[101] = 0x00000000</span>  <span class="d">← cluster marqué LIBRE</span>
+  <span class="t">FAT[102] = 0x00000000</span>  <span class="d">← cluster marqué LIBRE</span>
+
+<span class="d">Les données existent encore physiquement sur le disque !</span>
+<span class="c">→ C'est pourquoi des outils (Recuva, PhotoRec) peuvent récupérer</span>
+<span class="c">  des fichiers supprimés tant que les clusters n'ont pas été réutilisés.</span>
+</pre>
+</section>
+
+<!-- RECAP -->
+<section>
+<div class="sec-tag">Récapitulatif final</div>
+<h2><span class="n">11.</span>Relations entre les 3 Slides</h2>
+
+<pre>
+<span class="a bold">SLIDE 17</span> — Structure globale du secteur boot (512 octets)
+<span class="d">    │</span>
+<span class="d">    ├──►</span> <span class="t bold">SLIDE 18</span> — BPB (octets 0Bh–23h, 25 octets)
+<span class="d">    │         "Description physique du disque"</span>
+<span class="d">    │         ├──</span> <span class="p">pos 14</span> <span class="d">: secteurs réservés ─────────────────────┐</span>
+<span class="d">    │         ├──</span> <span class="p">pos 16</span> <span class="d">: nombre de FATs ──────────────────────┤ utilisés</span>
+<span class="d">    │         └──</span> <span class="p">pos 13</span> <span class="d">: secteurs par cluster ───────────────┤ pour les</span>
+<span class="d">    │                                                           │ formules LBA</span>
+<span class="d">    └──►</span> <span class="a bold">SLIDE 19</span> — Section FAT32 (octets 24h–59h, 54 octets)   <span class="d">│</span>
+<span class="d">              "Infos spécifiques FAT32"</span>                         <span class="d">│</span>
+<span class="d">              ├──</span> <span class="p">pos 36</span> <span class="d">: secteurs/FAT ──────────────────────┘</span>
+<span class="d">              ├──</span> <span class="p">pos 44</span> <span class="d">: 1er cluster racine \  ← point de départ lecture</span>
+<span class="d">              └──</span> <span class="p">pos 48</span> <span class="d">: secteur FSInfo ← optimisation espace libre</span>
+
+<span class="g">━━ Formules qui utilisent tout ça ━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>
+  <span class="t">FAT1</span>       = début_partition  +  <span class="p">pos14</span>
+  <span class="t">1er cluster</span>= début_partition  +  <span class="p">pos14</span>  +  <span class="p">pos16</span>  ×  <span class="p">pos36</span>
+  <span class="t">Cluster i</span>  = 1er_cluster      +  (i−2)  ×  <span class="p">pos13</span>
+</pre>
+
+<div class="g3">
+  <div class="card l-amber">
+    <strong>🔑 Secteur Boot</strong>
+    <p style="margin-top:8px;font-size:13.5px">Contient BPB + Section FAT32. Premier secteur lu. Tous les paramètres nécessaires pour naviguer dans la partition.</p>
+  </div>
+  <div class="card l-teal">
+    <strong>🗺️ Table FAT</strong>
+    <p style="margin-top:8px;font-size:13.5px">Plan de tous les clusters. Chaîne les morceaux de fichiers. Marque les clusters libres. Copiée deux fois (FAT1 + FAT2).</p>
+  </div>
+  <div class="card l-green">
+    <strong>📦 Clusters</strong>
+    <p style="margin-top:8px;font-size:13.5px">Unité d'allocation. Contiennent les vraies données. Les répertoires y vivent aussi. Numérotés à partir de 2.</p>
+  </div>
+</div>
+</section>
+
+</main>
+
+<footer>
+  <p>Guide FAT32 — Cours Systèmes d'exploitation centralisés, Chapitre 5 Séance 2</p>
+  <p style="margin-top:6px">ESI 1CS 2024-2025 · N.TEMGLIT, M.RAHMANI, K.ABDELLI</p>
+</footer>
+</body>
+</html>
